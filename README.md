@@ -434,21 +434,3 @@ class ApiService {
 
 ---
 
-## 🎓 Interview & Teaching Q&A Section
-
-### Q1: Why separate code into Controllers, Services, Models, and Middlewares?
-**Answer**: This pattern enforces **Separation of Concerns (SoC)** and **Single Responsibility Principle (SRP)**:
-- **Middlewares**: Handle cross-cutting concerns (authentication, body parsing, input validation).
-- **Controllers**: Protocol handlers that read HTTP request params, call services, and return HTTP status codes.
-- **Services**: Contain domain business logic and password hashing.
-- **Models**: Database abstraction layer executing SQL queries.
-This structure enables independent unit testing of services without needing HTTP request mocks or direct database servers.
-
-### Q2: Why use a Connection Pool (`mysql2/promise`) instead of standard `mysql.createConnection()`?
-**Answer**: Creating a new TCP connection to MySQL per HTTP request takes ~50ms per connection and quickly exhausts MySQL's `max_connections` threshold under concurrent traffic. A Connection Pool keeps a pool of open sockets alive (e.g. 10 connections) and reuses them instantly (~1ms), scaling gracefully up to thousands of requests per second.
-
-### Q3: Why use both Access Tokens and Refresh Tokens?
-**Answer**: Stateless JWT access tokens cannot be revoked by the server before their expiration time without maintaining a centralized memory cache (like Redis). By keeping access tokens short-lived (15 mins) and using database-persisted refresh tokens (7 days), we get the performance of stateless API verification while keeping the security ability to revoke access on logout.
-
-### Q4: How are passwords secured in this application?
-**Answer**: Passwords are never stored in plain text. We use `bcryptjs` with a cost factor (salt rounds) of 10. Bcrypt automatically incorporates a salt to prevent rainbow table dictionary attacks and utilizes an intentionally slow key derivation algorithm to resist hardware brute-force attacks.
