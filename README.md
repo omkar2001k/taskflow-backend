@@ -208,7 +208,7 @@ Execute the seed runner to automatically create tables, foreign keys, indexes, a
 npm run seed
 ```
 
-#### Pre-seeded Test Accounts (Password for all: `password123`)
+#### Pre-seeded Test Accounts (Password for all: `123456`)
 * `sarah.j@taskflow.dev` (Sarah Jenkins)
 * `alex.r@taskflow.dev` (Alex Rivera)
 * `david.c@taskflow.dev` (David Chen)
