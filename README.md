@@ -177,6 +177,31 @@ erDiagram
     }
 ```
 
+### MySQL Workbench Database Verification & Schema Proof
+Visual verification of `taskflow_db` initialized in MySQL Workbench showing the relational tables (`users`, `tasks`, `refresh_tokens`), columns, and foreign keys:
+
+![MySQL Workbench Database Schema](screenshots/mysql_workbench_schema.png)
+
+```sql
+-- Quick verification queries in MySQL Workbench:
+USE taskflow_db;
+
+-- 1. View all registered users (Team Members)
+SELECT id, name, email, avatar_url, created_at FROM users;
+
+-- 2. View all seeded tasks with creator and assignee names JOINed
+SELECT 
+  t.id, 
+  t.title, 
+  t.status, 
+  t.due_date, 
+  creator.name AS created_by, 
+  assignee.name AS assigned_to 
+FROM tasks t
+JOIN users creator ON t.created_by = creator.id
+LEFT JOIN users assignee ON t.assignee_id = assignee.id;
+```
+
 ### Running Automated Migrations & Seeds
 Execute the seed runner to automatically create tables, foreign keys, indexes, and initial test data:
 ```bash
