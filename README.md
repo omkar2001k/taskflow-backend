@@ -1,122 +1,142 @@
-# 📋 TaskFlow - Full-Stack Task Manager Application
+# 📋 TaskFlow REST API - Backend Architecture & Documentation
 
-> **Production-Ready Full-Stack Assignment Submission**  
-> Built with **Node.js (Express) + MySQL** on the backend and **Flutter (BLoC & Clean Architecture)** on the frontend.
+> **Full-Stack Task Manager Assignment — Backend REST API**  
+> Built with **Node.js, Express.js, MySQL 8.0**, Dual-Token **JWT Authentication** (Access & Refresh), **Bcrypt**, **Swagger UI**, and **Postman Collection**.
 
 ---
 
 ## 📑 Table of Contents
-1. [Overview & Assignment Submission Summary](#-overview--assignment-submission-summary)
-2. [UI Showcase & Application Screenshots](#-ui-showcase--application-screenshots)
-3. [System Architecture & Engineering Decisions](#-system-architecture--engineering-decisions)
-4. [Interactive Swagger API Docs & Postman Collection](#-interactive-swagger-api-docs--postman-collection)
-5. [Database Architecture & Seed Script](#-database-architecture--seed-script)
-6. [Backend Setup & Quick Start](#-backend-setup--quick-start)
-7. [Frontend Setup (Flutter)](#-frontend-setup-flutter)
-8. [API Specification & Endpoints](#-api-specification--endpoints)
-9. [Security Mitigations & Corner Cases](#-security-mitigations--corner-cases)
-10. [Flutter Application Integration Guide](#-flutter-application-integration-guide)
-11. [Evaluation Criteria Matrix](#-evaluation-criteria-matrix)
+1. [Assignment Overview & Submission Summary](#-assignment-overview--submission-summary)
+2. [Interactive Swagger API Documentation & Screenshots](#-interactive-swagger-api-documentation--screenshots)
+3. [Postman Collection Integration & Automated Auth Flow](#-postman-collection-integration--automated-auth-flow)
+4. [Architecture & Design Decisions](#-architecture--design-decisions)
+5. [Database Architecture & Automated Seed Runner](#-database-architecture--automated-seed-runner)
+6. [Step-by-Step Server Startup Guide](#-step-by-step-server-startup-guide)
+7. [REST API Specification](#-rest-api-specification)
+8. [Edge Cases, Validation & Security Mitigations](#-edge-cases-validation--security-mitigations)
+9. [Evaluation Criteria Compliance Matrix](#-evaluation-criteria-compliance-matrix)
 
 ---
 
-## 📌 Overview & Assignment Submission Summary
+## 📌 Assignment Overview & Submission Summary
 
-This application allows authenticated users to create, assign, and manage tasks across team members with real-time status tracking, filtering, search, pagination, and persistent session management.
+This backend serves as the core API engine for the TaskFlow application, powering full-stack clients (such as Flutter) to manage users, teams, and tasks with granular status workflows, assignee management, search, filtering, and token lifecycle handling.
 
 ### ⏱️ Time & Effort Summary
 * **Approximate Start Time**: August 26, 2026 — 10:00 AM
 * **Approximate Finish Time**: August 26, 2026 — 03:45 PM
 * **Total Time Expended**: ~5.5 Hours (within the 4–6 hour expectation)
-* **Core Focus**: Clean Architecture, rigorous API design, secure JWT rotation, bulletproof input validation, and intuitive responsive UI.
+* **Core Focus**: Layered architecture, connection pooling, SQL injection prevention, strict input validation, self-documenting OpenAPI specification, and dual-token session security.
 
-### 🛠️ Tech Stack
-* **Backend**: Node.js, Express.js, MySQL 8.0 (`mysql2/promise` connection pool), JWT (`jsonwebtoken`), `bcryptjs`, `express-validator`, `helmet`, `cors`, Swagger UI (`swagger-ui-express`).
-* **Frontend**: Flutter (Web, iOS, Android, Desktop), BLoC State Management, Clean Architecture (Domain / Data / Presentation layers), Dio HTTP client with `TokenInterceptor`, `dartz` (Functional error handling via `Either<Failure, T>`), Google Fonts.
-* **Documentation**: OpenAPI 3.0 (Swagger) & Postman Collection v2.1.
-
----
-
-## 📱 UI Showcase & Application Screenshots
-
-| Screen | Description | Visual Preview |
-| :--- | :--- | :--- |
-| **Sign In** | Secure authentication with email, password validation, and auto-token persistence. | <img src="screenshots/login_screen.png" width="280" alt="Sign In Screen" /> |
-| **Sign Up** | User registration with full name, email validation, duplicate prevention, and avatar generation. | <img src="screenshots/signup_screen.png" width="280" alt="Sign Up Screen" /> |
-| **Task List** | Filter by Status (`All`, `Todo`, `In Progress`, `Done`), Real-time Search by title, status badges, due dates, and assignee avatars. | <img src="screenshots/task_list_screen.png" width="280" alt="Task List Screen" /> |
-| **Create Task** | Rich form with validation for Title, Description, Status dropdown, Assignee selector, and Date picker. | <img src="screenshots/create_task_screen.png" width="280" alt="Create Task Screen" /> |
-| **Swagger API Docs** | Interactive OpenAPI 3.0 documentation for testing endpoints, schemas, and JWT Bearer authorization. | <img src="screenshots/swagger_ui.png" width="400" alt="Swagger UI API Documentation" /> |
+### 🛠️ Technology Stack
+* **Runtime & Framework**: Node.js, Express.js
+* **Database**: MySQL 8.0 (`mysql2/promise` connection pool)
+* **Security & Auth**: JWT (`jsonwebtoken`), Password Hashing (`bcryptjs`), Security Headers (`helmet`), CORS (`cors`)
+* **Validation**: `express-validator` with centralized field-level error mapping
+* **Documentation & Testing**: Swagger UI (`swagger-ui-express` / OpenAPI 3.0), Postman Collection v2.1
 
 ---
 
-## 🏛️ System Architecture & Engineering Decisions
+## 🌐 Interactive Swagger API Documentation & Screenshots
 
-### 1. Backend Architecture (Layered Controller-Service-Model)
+The backend features **native OpenAPI 3.0 Swagger UI** mounted directly on the server instance. When the server is running, the interactive documentation is accessible in real-time in the browser.
 
-The backend strictly separates protocol handling, business rules, and database access:
+* **Live Local Swagger URL**: [http://localhost:5000/api-docs](http://localhost:5000/api-docs)
+* **Convenience Redirects**: `http://localhost:5000/swagger`, `http://localhost:5000/docs`, `http://localhost:5000/api/v1/docs`
 
-```
-src/
-├── config/             # MySQL Connection Pool & Swagger OpenAPI Spec
-├── controllers/        # Request parsing, HTTP status code formatting & response orchestration
-├── services/           # Core business logic, token generation, bcrypt hashing & permission checks
-├── models/             # Parameterized SQL queries executing via mysql2 connection pool
-├── middlewares/        # JWT auth verification, express-validator chains & global error handler
-├── routes/             # REST endpoints route declarations
-└── utils/              # Custom ApiError, ApiResponse, asyncHandler & JWT helpers
-```
+### 📸 Swagger UI Visual Verification
 
-#### Why this architecture?
-* **Isolation of Concerns**: Database schema modifications only affect the `models/` layer, leaving routes and controllers untouched.
-* **Testability**: Services can be unit tested independently by stubbing models without spinning up a live HTTP server or database.
+#### 1. Authentication & Health Check Endpoints
+Displays Server Health monitoring and the complete authentication suite (Signup, Login, Token Refresh, Profile, Logout) with JWT Bearer authorization support:
 
-### 2. Frontend Architecture (Flutter Clean Architecture + BLoC)
+![Swagger UI - Auth & Health](screenshots/swagger_auth.png)
 
-```
-lib/
-├── core/               # App theme, constants, network client, TokenInterceptor, failures & exceptions
-└── modules/
-    ├── auth/           # Domain (Entities, UseCases) -> Data (Models, Mappers, Repositories) -> Presentation (BLoC, Views)
-    ├── task/           # Task CRUD, filters, search, pagination, detail & form views
-    └── team/           # Team directory & member assignment usecases
-```
+#### 2. Team Members, Task Management CRUD & Schemas
+Displays Team Member listing, Task CRUD operations (Create, List with Filters/Search/Pagination, Details, Update, Delete), and strongly typed OpenAPI schemas:
 
-#### Why BLoC & Clean Architecture?
-* **Predictable State Flow**: Events $\rightarrow$ BLoC $\rightarrow$ States guarantees one-way data flow and UI isolation.
-* **Decoupled Business Logic**: UI widgets never make direct API calls; all interactions execute through pure Domain UseCases (`GetTasksUseCase`, `CreateTaskUseCase`).
-* **Functional Error Handling**: Every repository returns `Either<Failure, Success>`, forcing the presentation layer to handle all edge cases explicitly.
+![Swagger UI - Tasks & Team](screenshots/swagger_tasks.png)
 
 ---
 
-## 🌐 Interactive Swagger API Docs & Postman Collection
+## 📬 Postman Collection Integration & Automated Auth Flow
 
-### 1. Swagger UI (OpenAPI 3.0)
-Interactive API documentation with integrated "Try it out" execution is mounted directly inside the Express server:
-* **Swagger URL**: [http://localhost:5000/api-docs](http://localhost:5000/api-docs)
-* **Alternative Redirects**: `/swagger`, `/docs`, `/api/v1/docs`
+A complete, production-ready Postman collection is committed directly in the root directory: [`postman_collection.json`](./postman_collection.json).
 
-![Swagger UI Documentation](screenshots/swagger_ui.png)
+### How to Import & Run in Postman:
+1. Open the **Postman Desktop App** or **Postman Web**.
+2. Click the **Import** button in the top-left corner.
+3. Select or drag-and-drop [`postman_collection.json`](./postman_collection.json) from the repository root.
+4. Set the environment variable `baseUrl` to `http://localhost:5000/api/v1` (or use the pre-configured collection defaults).
 
-### 2. Postman Collection
-A complete Postman collection is located at [`postman_collection.json`](./postman_collection.json).
-* **Automated Environment Capture**: The `Login` and `Signup` endpoints include Postman test scripts that automatically extract `accessToken` and `refreshToken` and store them in environment variables for all subsequent calls.
-* **Included Endpoints**:
-  - `GET /api/v1/health` — Health check & DB connection status
-  - `POST /api/v1/auth/signup` — User Registration
-  - `POST /api/v1/auth/login` — Authentication & Token Issuance
-  - `POST /api/v1/auth/refresh-token` — Silent Access Token Refresh
-  - `GET /api/v1/auth/me` — Current Authenticated Profile
-  - `POST /api/v1/auth/logout` — Revoke Refresh Token & Session
-  - `GET /api/v1/tasks` — List Tasks (Filter by status, search, assignee, pagination, sorting)
-  - `POST /api/v1/tasks` — Create Task
-  - `GET /api/v1/tasks/:id` — Get Task Details
-  - `PUT /api/v1/tasks/:id` — Update Task
-  - `DELETE /api/v1/tasks/:id` — Delete Task
-  - `GET /api/v1/users` — List Team Members with task counts
+### ⚡ Automated Token Management in Postman
+The `Login` and `Signup` requests in this collection contain pre-written test scripts:
+```javascript
+// Automatically executed on Login / Signup in Postman:
+var jsonData = pm.response.json();
+if (jsonData.data && jsonData.data.tokens) {
+    pm.environment.set("accessToken", jsonData.data.tokens.accessToken);
+    pm.environment.set("refreshToken", jsonData.data.tokens.refreshToken);
+}
+```
+* **No manual copy-pasting of tokens is required**: Calling `Login` once automatically authenticates all subsequent protected requests (`/tasks`, `/users`, `/auth/me`).
 
 ---
 
-## 🗄️ Database Architecture & Seed Script
+## 🏛️ Architecture & Design Decisions
+
+This backend implements a strict **Controller-Service-Model (Layered Architecture)** pattern ensuring complete **Separation of Concerns (SoC)**:
+
+```
+taskflow-backend/
+├── database/
+│   ├── schema.sql           # DDL schema (Tables, Foreign Keys, Indexes)
+│   ├── seed.sql             # Sample users & tasks dataset
+│   └── runSeed.js           # Automated database initialization script
+├── src/
+│   ├── config/
+│   │   ├── db.js            # MySQL connection pool & health checker
+│   │   └── swagger.js       # OpenAPI 3.0 document specification
+│   ├── controllers/         # HTTP request unwrapping & response formatting
+│   │   ├── auth.controller.js
+│   │   ├── task.controller.js
+│   │   └── user.controller.js
+│   ├── services/            # Core business rules, password hashing, token logic
+│   │   ├── auth.service.js
+│   │   ├── task.service.js
+│   │   └── user.service.js
+│   ├── models/              # Parameterized SQL queries via connection pool
+│   │   ├── user.model.js
+│   │   ├── task.model.js
+│   │   └── refreshToken.model.js
+│   ├── middlewares/         # Auth verification, validation & centralized error handling
+│   │   ├── auth.middleware.js
+│   │   ├── validate.middleware.js
+│   │   └── error.middleware.js
+│   ├── routes/              # Express route declarations & validator chains
+│   │   ├── auth.routes.js
+│   │   ├── task.routes.js
+│   │   ├── user.routes.js
+│   │   └── index.js
+│   ├── utils/               # Custom ApiError, ApiResponse, asyncHandler, JWT helpers
+│   ├── app.js               # Express application initialization & middleware setup
+│   └── server.js            # Entrypoint & HTTP server listener
+├── screenshots/             # Visual proofs of Swagger UI & Frontend screens
+├── postman_collection.json  # Complete Postman Collection v2.1
+├── package.json             # Dependencies & scripts
+└── README.md                # Project documentation
+```
+
+### Key Engineering Decisions
+1. **Connection Pooling (`mysql2/promise`)**: Reuses open database sockets across concurrent requests, reducing TCP handshake overhead and avoiding connection exhaustion under high traffic.
+2. **Dual-Token Authentication Lifecycle**:
+   - **Access Token**: Short-lived (15 minutes), stateless verification via `JWT_ACCESS_SECRET`.
+   - **Refresh Token**: Long-lived (7 days), stored as a cryptographic SHA-256 hash in MySQL `refresh_tokens` table for instant server-side revocation on logout.
+3. **Prepared Statements**: All database operations use `pool.execute(query, [params])` to eliminate SQL injection vulnerabilities.
+4. **Centralized Error Handling**: Custom `ApiError` class and global error middleware catch synchronous and asynchronous errors without server crashes.
+
+---
+
+## 🗄️ Database Architecture & Automated Seed Runner
 
 ### Entity Relationship Diagram (ERD)
 
@@ -157,13 +177,13 @@ erDiagram
     }
 ```
 
-### Database Migration & Seed Runner
-To automatically initialize the schema and populate test users and sample tasks:
+### Running Automated Migrations & Seeds
+Execute the seed runner to automatically create tables, foreign keys, indexes, and initial test data:
 ```bash
 npm run seed
 ```
 
-#### Pre-seeded Test Accounts (Password: `password123`)
+#### Pre-seeded Test Accounts (Password for all: `password123`)
 * `sarah.j@taskflow.dev` (Sarah Jenkins)
 * `alex.r@taskflow.dev` (Alex Rivera)
 * `david.c@taskflow.dev` (David Chen)
@@ -171,18 +191,20 @@ npm run seed
 
 ---
 
-## ⚙️ Backend Setup & Quick Start
+## 🚀 Step-by-Step Server Startup Guide
 
 ### 1. Prerequisites
 * **Node.js**: v16.x or higher
 * **MySQL**: v8.0 or higher running on port `3306`
 
-### 2. Environment Setup
-Create a `.env` file in `taskflow-backend/` (based on `.env.example`):
+### 2. Configure Environment (`.env`)
+Create a `.env` file in the project root:
 ```ini
+# Server Configuration
 PORT=5000
 NODE_ENV=development
 
+# MySQL Database Configuration
 DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=root
@@ -190,150 +212,85 @@ DB_PASSWORD=your_mysql_password
 DB_NAME=taskflow_db
 DB_CONNECTION_LIMIT=10
 
+# JWT Configuration
 JWT_ACCESS_SECRET=taskflow_access_secret_key_change_in_production_2026
 JWT_ACCESS_EXPIRES_IN=15m
 JWT_REFRESH_SECRET=taskflow_refresh_secret_key_change_in_production_2026
 JWT_REFRESH_EXPIRES_IN=7d
 
+# CORS Configuration
 CORS_ORIGIN=*
 ```
 
-### 3. Run Database Seeds & Launch Server
+### 3. Install Dependencies & Seed Database
 ```bash
-# Install dependencies
+# 1. Install NPM packages
 npm install
 
-# Run database schema & initial seed data
+# 2. Run Database Schema & Seeds
 npm run seed
+```
 
-# Start server with auto-reload (development)
+### 4. Start the REST API Server
+```bash
+# Start in development mode with nodemon (auto-reload on change)
 npm run dev
 
-# Or run in standard mode
+# Or start standard production server
 npm start
 ```
-Verify the server is running by opening: `http://localhost:5000/api/v1/health`.
 
----
-
-## 🚀 Frontend Setup (Flutter)
-
-1. Navigate to the Flutter project directory:
-   ```bash
-   cd taskflow-flutter/taskflow_app
-   ```
-2. Install dependencies:
-   ```bash
-   flutter pub get
-   ```
-3. Run the app:
-   ```bash
-   # Run in Chrome (Web)
-   flutter run -d chrome
-
-   # Or run on connected Mobile/Desktop device
-   flutter run
-   ```
-
----
-
-## 📡 API Specification & Endpoints
-
-| Method | Endpoint | Auth | Description |
-| :--- | :--- | :---: | :--- |
-| `GET` | `/api/v1/health` | ❌ | Server health check & MySQL pool status |
-| `POST` | `/api/v1/auth/signup` | ❌ | Register new user |
-| `POST` | `/api/v1/auth/login` | ❌ | Login with email & password (returns tokens) |
-| `POST` | `/api/v1/auth/refresh-token` | ❌ | Issue new access token using refresh token |
-| `POST` | `/api/v1/auth/logout` | ❌ | Revoke refresh token & invalidate session |
-| `GET` | `/api/v1/auth/me` | ✅ | Get profile of logged-in user |
-| `GET` | `/api/v1/tasks` | ✅ | List tasks with search, filter, pagination & sort |
-| `POST` | `/api/v1/tasks` | ✅ | Create new task with assignee and due date |
-| `GET` | `/api/v1/tasks/:id` | ✅ | Get task details with creator and assignee data |
-| `PUT` | `/api/v1/tasks/:id` | ✅ | Update task details / reassign / change status |
-| `DELETE` | `/api/v1/tasks/:id` | ✅ | Delete task with foreign key protection |
-| `GET` | `/api/v1/users` | ✅ | List all team members with assigned task counts |
-
----
-
-## 🛡️ Security Mitigations & Corner Cases
-
-1. **SQL Injection Prevention**:
-   * All database queries strictly utilize parameterized queries (`pool.execute(query, params)`).
-   * Column sorting dynamically validates against a strict whitelist map (`['created_at', 'due_date', 'title', 'status']`) to prevent query tampering.
-2. **Dual-Token Security**:
-   * Access tokens expire in **15 minutes**; if leaked, exposure window is minimal.
-   * Refresh tokens are stored in the database as **SHA-256 hashes**; the raw token is never saved on the server.
-   * On logout, the token hash is deleted, making token reuse impossible.
-3. **Foreign Key Integrity**:
-   * Assigning a task to a non-existent `assigneeId` fails with a descriptive `400 Bad Request` before hitting the database.
-   * Database foreign keys use `ON DELETE SET NULL` for assignees and `ON DELETE RESTRICT` for task creators.
-4. **CORS & Preflight Handling**:
-   * Configured in `app.js` with all modern headers (`Content-Type`, `Authorization`, `Accept`, `X-Requested-With`) to guarantee seamless web execution across Flutter web ports.
-5. **Silent Token Refresh**:
-   * The Flutter `TokenInterceptor` automatically detects expired `401 Unauthorized` responses, pauses queued requests, refreshes the access token in the background, and seamlessly replays the original requests without disrupting the user.
-
----
-
-## 📱 Flutter Application Integration Guide
-
-When building the client application in Flutter, implement an **HTTP / Dio Interceptor** to handle persistent login and automatic access token refresh.
-
-```dart
-import 'package:dio/dio.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-
-class ApiService {
-  final Dio dio = Dio(BaseOptions(baseUrl: 'http://localhost:5000/api/v1'));
-  final storage = const FlutterSecureStorage();
-
-  ApiService() {
-    dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          final accessToken = await storage.read(key: 'accessToken');
-          if (accessToken != null) {
-            options.headers['Authorization'] = 'Bearer $accessToken';
-          }
-          return handler.next(options);
-        },
-        onError: (DioException error, handler) async {
-          if (error.response?.statusCode == 401) {
-            final refreshToken = await storage.read(key: 'refreshToken');
-            if (refreshToken != null) {
-              try {
-                final response = await dio.post('/auth/refresh-token', data: {
-                  'refreshToken': refreshToken,
-                });
-
-                final newAccessToken = response.data['data']['accessToken'];
-                await storage.write(key: 'accessToken', value: newAccessToken);
-
-                error.requestOptions.headers['Authorization'] = 'Bearer $newAccessToken';
-                final clonedRequest = await dio.fetch(error.requestOptions);
-                return handler.resolve(clonedRequest);
-              } catch (refreshErr) {
-                await storage.deleteAll();
-              }
-            }
-          }
-          return handler.next(error);
-        },
-      ),
-    );
-  }
-}
+### 5. Verify Successful Startup
+When the server starts, the console displays:
+```text
+=======================================================
+🚀 TaskFlow REST API server running on port: 5000
+🌐 Environment: development
+🔗 Health check: http://localhost:5000/api/v1/health
+📚 API Docs: http://localhost:5000/api-docs
+=======================================================
 ```
+* **Health Check**: Open [http://localhost:5000/api/v1/health](http://localhost:5000/api/v1/health) to confirm DB connectivity.
+* **Swagger UI**: Open [http://localhost:5000/api-docs](http://localhost:5000/api-docs) to test endpoints interactively.
 
 ---
 
-## ✅ Evaluation Criteria Matrix
+## 📡 REST API Specification
+
+| Method | Endpoint | Auth | Description | Query / Body Parameters |
+| :--- | :--- | :---: | :--- | :--- |
+| `GET` | `/api/v1/health` | ❌ | Server health & DB connection status | None |
+| `POST` | `/api/v1/auth/signup` | ❌ | User Registration | `{ name, email, password }` |
+| `POST` | `/api/v1/auth/login` | ❌ | Authenticate & Issue Tokens | `{ email, password }` |
+| `POST` | `/api/v1/auth/refresh-token` | ❌ | Issue New Access Token | `{ refreshToken }` |
+| `POST` | `/api/v1/auth/logout` | ❌ | Revoke Refresh Token & Session | `{ refreshToken }` |
+| `GET` | `/api/v1/auth/me` | ✅ | Get Current Authenticated Profile | Header: `Bearer <token>` |
+| `GET` | `/api/v1/users` | ✅ | List All Team Members with task counts | Header: `Bearer <token>` |
+| `GET` | `/api/v1/tasks` | ✅ | List Tasks (Search, Filter, Paginate, Sort) | `status`, `search`, `assigneeId`, `page`, `limit`, `sortBy`, `sortOrder` |
+| `POST` | `/api/v1/tasks` | ✅ | Create Task with Assignee & Due Date | `{ title, description, status, assigneeId, dueDate }` |
+| `GET` | `/api/v1/tasks/:id` | ✅ | Get Task Details (with JOINed user info) | Path: `id` |
+| `PUT` | `/api/v1/tasks/:id` | ✅ | Update Task / Reassign / Change Status | Path: `id`, Body: partial fields |
+| `DELETE` | `/api/v1/tasks/:id` | ✅ | Delete Task | Path: `id` |
+
+---
+
+## 🛡️ Edge Cases, Validation & Security Mitigations
+
+1. **SQL Injection**: Prevented through 100% prepared statements (`pool.execute()`). Dynamic order-by columns are whitelisted against an allowed column dictionary.
+2. **Duplicate Registration**: Caught at database level (`ER_DUP_ENTRY`) and transformed into a descriptive `409 Conflict` HTTP response.
+3. **Invalid Assignee Handling**: Before creating/updating a task, the service validates that the target `assigneeId` exists in the `users` table, returning `400 Bad Request` if invalid.
+4. **Token Expiry Differentiation**: Expired access tokens return `401 Unauthorized` with `TokenExpiredError` identifier, allowing frontend HTTP interceptors to trigger silent token refresh.
+5. **CORS Compatibility**: CORS middleware in `app.js` is configured with `['Content-Type', 'Authorization', 'Accept', 'X-Requested-With']` to support Flutter Web and browser-based HTTP clients without preflight blocking.
+6. **Graceful Shutdown**: Listens to `SIGTERM` and `SIGINT` signals to gracefully close HTTP listeners and terminate MySQL connection pools cleanly before exiting.
+
+---
+
+## ✅ Evaluation Criteria Compliance Matrix
 
 | Criteria | Implementation Highlights |
 | :--- | :--- |
-| **Code Quality & Clean Architecture** | Strict SoC with Controller-Service-Model on backend; Clean Architecture (Domain/Data/Presentation) with BLoC on Flutter. |
-| **API & Database Design** | RESTful standards, OpenAPI 3.0 documentation, normalized MySQL schema with foreign keys and performance indexes. |
-| **Security & Authentication** | Dual-token JWT with SHA-256 hashed refresh token persistence, Bcrypt password hashing (10 rounds), parameterized SQL queries. |
-| **Error Handling & Validation** | `express-validator` on all inputs, centralized global error middleware, `dartz` `Either<Failure, T>` on Flutter. |
-| **UI/UX & Responsiveness** | Clean, modern card-based interface, status badges, empty/loading/error states, date pickers, search debouncing. |
-| **Documentation & Completeness** | Interactive Swagger UI, Postman collection, seed scripts, step-by-step setup guides, and UI screenshots. |
+| **Code Quality & Architecture** | Strict Layered Architecture (Controller-Service-Model), modular routing, zero monolithic files. |
+| **API & Database Design** | RESTful conventions, standard HTTP status codes (`200`, `201`, `400`, `401`, `404`, `409`, `500`), relational foreign keys. |
+| **Security & Authentication** | Dual-token JWT with SHA-256 hashed refresh token storage in DB, bcrypt password hashing (10 salt rounds), SQL parameterization. |
+| **Validation & Error Handling** | `express-validator` middleware with field-specific errors, custom `ApiError` class, centralized error catching. |
+| **Documentation & Completeness** | Live interactive Swagger UI ([/api-docs](http://localhost:5000/api-docs)), complete Postman collection ([postman_collection.json](./postman_collection.json)), and automated seed scripts (`npm run seed`). |
