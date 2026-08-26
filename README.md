@@ -49,12 +49,14 @@ The backend features **native OpenAPI 3.0 Swagger UI** mounted directly on the s
 #### 1. Authentication & Health Check Endpoints
 Displays Server Health monitoring and the complete authentication suite (Signup, Login, Token Refresh, Profile, Logout) with JWT Bearer authorization support:
 
-![Swagger UI - Auth & Health](screenshots/swagger_auth.png)
+<img width="1920" height="967" alt="image" src="https://github.com/user-attachments/assets/55084567-6047-453b-8bc7-e7a630684842" />
+
 
 #### 2. Team Members, Task Management CRUD & Schemas
 Displays Team Member listing, Task CRUD operations (Create, List with Filters/Search/Pagination, Details, Update, Delete), and strongly typed OpenAPI schemas:
 
-![Swagger UI - Tasks & Team](screenshots/swagger_tasks.png)
+<img width="1915" height="958" alt="image" src="https://github.com/user-attachments/assets/07360488-7905-4ea3-9d9f-cd00b4b467dd" />
+
 
 ---
 
@@ -180,7 +182,8 @@ erDiagram
 ### MySQL Workbench Database Verification & Schema Proof
 Visual verification of `taskflow_db` initialized in MySQL Workbench showing the relational tables (`users`, `tasks`, `refresh_tokens`), columns, and foreign keys:
 
-![MySQL Workbench Database Schema](screenshots/mysql_workbench_schema.png)
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/2d50835d-0182-46e5-a714-b9c9ec2a83b8" />
+
 
 ```sql
 -- Quick verification queries in MySQL Workbench:
