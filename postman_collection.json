@@ -1,0 +1,268 @@
+{
+	"info": {
+		"_postman_id": "c1f7a184-4e2b-4d9a-9e12-38491028491a",
+		"name": "TaskFlow Full-Stack REST API Collection",
+		"description": "Comprehensive Postman collection for TaskFlow Task Manager REST API covering Authentication, JWT Refresh Flow, Task Management (CRUD, Search, Filter, Pagination, Sorting), Team Directory, and Health Check.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/api/v1/health",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "health"]
+				}
+			}
+		},
+		{
+			"name": "Auth - Login",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var jsonData = pm.response.json();",
+							"if (jsonData.data && jsonData.data.tokens) {",
+							"    pm.environment.set('accessToken', jsonData.data.tokens.accessToken);",
+							"    pm.environment.set('refreshToken', jsonData.data.tokens.refreshToken);",
+							"}"
+						],
+						"type": "text/javascript"
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"email\": \"sarah.j@taskflow.dev\",\n  \"password\": \"password123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/v1/auth/login",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "auth", "login"]
+				}
+			}
+		},
+		{
+			"name": "Auth - Signup",
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"name\": \"Test Developer\",\n  \"email\": \"developer@taskflow.dev\",\n  \"password\": \"password123\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/v1/auth/signup",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "auth", "signup"]
+				}
+			}
+		},
+		{
+			"name": "Auth - Refresh Token",
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/v1/auth/refresh-token",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "auth", "refresh-token"]
+				}
+			}
+		},
+		{
+			"name": "Auth - Current User Profile",
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+				],
+				"url": {
+					"raw": "http://localhost:5000/api/v1/auth/me",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "auth", "me"]
+				}
+			}
+		},
+		{
+			"name": "Auth - Logout",
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/v1/auth/logout",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "auth", "logout"]
+				}
+			}
+		},
+		{
+			"name": "Tasks - Get All Tasks (Filtered & Paginated)",
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+				],
+				"url": {
+					"raw": "http://localhost:5000/api/v1/tasks?status=IN_PROGRESS&page=1&limit=10&sortBy=due_date&sortOrder=ASC",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "tasks"],
+					"query": [
+						{ "key": "status", "value": "IN_PROGRESS" },
+						{ "key": "search", "value": "", "disabled": true },
+						{ "key": "page", "value": "1" },
+						{ "key": "limit", "value": "10" },
+						{ "key": "sortBy", "value": "due_date" },
+						{ "key": "sortOrder", "value": "ASC" }
+					]
+				}
+			}
+		},
+		{
+			"name": "Tasks - Search Tasks by Title/Description",
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+				],
+				"url": {
+					"raw": "http://localhost:5000/api/v1/tasks?search=Wireframes",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "tasks"],
+					"query": [
+						{ "key": "search", "value": "Wireframes" }
+					]
+				}
+			}
+		},
+		{
+			"name": "Tasks - Create New Task",
+			"request": {
+				"method": "POST",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" },
+					{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"title\": \"Implement Performance Caching\",\n  \"description\": \"Add Redis layer or query optimization for task listing\",\n  \"status\": \"TODO\",\n  \"assigneeId\": 2,\n  \"dueDate\": \"2026-09-05T18:00:00.000Z\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/v1/tasks",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "tasks"]
+				}
+			}
+		},
+		{
+			"name": "Tasks - Get Task By ID",
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+				],
+				"url": {
+					"raw": "http://localhost:5000/api/v1/tasks/1",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "tasks", "1"]
+				}
+			}
+		},
+		{
+			"name": "Tasks - Update Task",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{ "key": "Content-Type", "value": "application/json" },
+					{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"title\": \"Updated Task Title\",\n  \"status\": \"DONE\",\n  \"assigneeId\": 3\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/v1/tasks/1",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "tasks", "1"]
+				}
+			}
+		},
+		{
+			"name": "Tasks - Delete Task",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+				],
+				"url": {
+					"raw": "http://localhost:5000/api/v1/tasks/5",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "tasks", "5"]
+				}
+			}
+		},
+		{
+			"name": "Users - Get Team Members",
+			"request": {
+				"method": "GET",
+				"header": [
+					{ "key": "Authorization", "value": "Bearer {{accessToken}}" }
+				],
+				"url": {
+					"raw": "http://localhost:5000/api/v1/users",
+					"protocol": "http",
+					"host": ["localhost"],
+					"port": "5000",
+					"path": ["api", "v1", "users"]
+				}
+			}
+		}
+	]
+}
