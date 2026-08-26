@@ -15,7 +15,8 @@
 7. [Frontend Setup (Flutter)](#-frontend-setup-flutter)
 8. [API Specification & Endpoints](#-api-specification--endpoints)
 9. [Security Mitigations & Corner Cases](#-security-mitigations--corner-cases)
-10. [Evaluation Criteria Matrix](#-evaluation-criteria-matrix)
+10. [Flutter Application Integration Guide](#-flutter-application-integration-guide)
+11. [Evaluation Criteria Matrix](#-evaluation-criteria-matrix)
 
 ---
 
@@ -271,6 +272,58 @@ Verify the server is running by opening: `http://localhost:5000/api/v1/health`.
    * Configured in `app.js` with all modern headers (`Content-Type`, `Authorization`, `Accept`, `X-Requested-With`) to guarantee seamless web execution across Flutter web ports.
 5. **Silent Token Refresh**:
    * The Flutter `TokenInterceptor` automatically detects expired `401 Unauthorized` responses, pauses queued requests, refreshes the access token in the background, and seamlessly replays the original requests without disrupting the user.
+
+---
+
+## 📱 Flutter Application Integration Guide
+
+When building the client application in Flutter, implement an **HTTP / Dio Interceptor** to handle persistent login and automatic access token refresh.
+
+```dart
+import 'package:dio/dio.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+class ApiService {
+  final Dio dio = Dio(BaseOptions(baseUrl: 'http://localhost:5000/api/v1'));
+  final storage = const FlutterSecureStorage();
+
+  ApiService() {
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          final accessToken = await storage.read(key: 'accessToken');
+          if (accessToken != null) {
+            options.headers['Authorization'] = 'Bearer $accessToken';
+          }
+          return handler.next(options);
+        },
+        onError: (DioException error, handler) async {
+          if (error.response?.statusCode == 401) {
+            final refreshToken = await storage.read(key: 'refreshToken');
+            if (refreshToken != null) {
+              try {
+                final response = await dio.post('/auth/refresh-token', data: {
+                  'refreshToken': refreshToken,
+                });
+
+                final newAccessToken = response.data['data']['accessToken'];
+                await storage.write(key: 'accessToken', value: newAccessToken);
+
+                error.requestOptions.headers['Authorization'] = 'Bearer $newAccessToken';
+                final clonedRequest = await dio.fetch(error.requestOptions);
+                return handler.resolve(clonedRequest);
+              } catch (refreshErr) {
+                await storage.deleteAll();
+              }
+            }
+          }
+          return handler.next(error);
+        },
+      ),
+    );
+  }
+}
+```
 
 ---
 
