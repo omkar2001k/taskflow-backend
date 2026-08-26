@@ -1,8 +1,8 @@
 -- =============================================================================
 -- TaskFlow Seed Data Script
 -- Initial data for development & testing
--- Password for all seed users: "password123"
--- Bcrypt Hash: $2a$10$lMLyL6KPb0PGZKMWyb6fTucv5kgXPW3Q35yo4WU6z9HX83TOcNoIe
+-- Password for all seed users: "123456"
+-- Bcrypt Hash: $2a$10$bod2yarQb056OVnunM7fOebgCUsfzVvAz/ZdQFWY1R4IFb/HXICaa
 -- =============================================================================
 
 USE taskflow_db;
@@ -15,12 +15,12 @@ TRUNCATE TABLE users;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- 2. Insert Seed Users
--- Password for all users below is: password123
+-- Password for all users below is: 123456
 INSERT INTO users (id, name, email, password_hash, avatar_url) VALUES
-(1, 'Sarah Jenkins', 'sarah.j@taskflow.dev', '$2a$10$lMLyL6KPb0PGZKMWyb6fTucv5kgXPW3Q35yo4WU6z9HX83TOcNoIe', 'https://ui-avatars.com/api/?name=Sarah+Jenkins&background=6366f1&color=fff'),
-(2, 'Alex Rivera', 'alex.r@taskflow.dev', '$2a$10$lMLyL6KPb0PGZKMWyb6fTucv5kgXPW3Q35yo4WU6z9HX83TOcNoIe', 'https://ui-avatars.com/api/?name=Alex+Rivera&background=10b981&color=fff'),
-(3, 'David Chen', 'david.c@taskflow.dev', '$2a$10$lMLyL6KPb0PGZKMWyb6fTucv5kgXPW3Q35yo4WU6z9HX83TOcNoIe', 'https://ui-avatars.com/api/?name=David+Chen&background=f59e0b&color=fff'),
-(4, 'Emily Watson', 'emily.w@taskflow.dev', '$2a$10$lMLyL6KPb0PGZKMWyb6fTucv5kgXPW3Q35yo4WU6z9HX83TOcNoIe', 'https://ui-avatars.com/api/?name=Emily+Watson&background=ec4899&color=fff');
+(1, 'Sarah Jenkins', 'sarah.j@taskflow.dev', '$2a$10$bod2yarQb056OVnunM7fOebgCUsfzVvAz/ZdQFWY1R4IFb/HXICaa', 'https://ui-avatars.com/api/?name=Sarah+Jenkins&background=6366f1&color=fff'),
+(2, 'Alex Rivera', 'alex.r@taskflow.dev', '$2a$10$bod2yarQb056OVnunM7fOebgCUsfzVvAz/ZdQFWY1R4IFb/HXICaa', 'https://ui-avatars.com/api/?name=Alex+Rivera&background=10b981&color=fff'),
+(3, 'David Chen', 'david.c@taskflow.dev', '$2a$10$bod2yarQb056OVnunM7fOebgCUsfzVvAz/ZdQFWY1R4IFb/HXICaa', 'https://ui-avatars.com/api/?name=David+Chen&background=f59e0b&color=fff'),
+(4, 'Emily Watson', 'emily.w@taskflow.dev', '$2a$10$bod2yarQb056OVnunM7fOebgCUsfzVvAz/ZdQFWY1R4IFb/HXICaa', 'https://ui-avatars.com/api/?name=Emily+Watson&background=ec4899&color=fff');
 
 -- 3. Insert Initial Tasks
 INSERT INTO tasks (title, description, status, created_by, assignee_id, due_date) VALUES

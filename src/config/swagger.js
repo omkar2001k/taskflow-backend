@@ -86,7 +86,7 @@ const swaggerDocument = {
                 properties: {
                   name: { type: 'string', example: 'Developer Test' },
                   email: { type: 'string', example: 'developer@taskflow.dev' },
-                  password: { type: 'string', example: 'password123' }
+                  password: { type: 'string', example: '123456' }
                 }
               }
             }
@@ -112,7 +112,7 @@ const swaggerDocument = {
                 required: ['email', 'password'],
                 properties: {
                   email: { type: 'string', example: 'sarah.j@taskflow.dev' },
-                  password: { type: 'string', example: 'password123' }
+                  password: { type: 'string', example: '123456' }
                 }
               }
             }

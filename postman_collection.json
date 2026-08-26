@@ -44,7 +44,7 @@
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n  \"email\": \"sarah.j@taskflow.dev\",\n  \"password\": \"password123\"\n}"
+					"raw": "{\n  \"email\": \"sarah.j@taskflow.dev\",\n  \"password\": \"123456\"\n}"
 				},
 				"url": {
 					"raw": "http://localhost:5000/api/v1/auth/login",
@@ -64,7 +64,7 @@
 				],
 				"body": {
 					"mode": "raw",
-					"raw": "{\n  \"name\": \"Test Developer\",\n  \"email\": \"developer@taskflow.dev\",\n  \"password\": \"password123\"\n}"
+					"raw": "{\n  \"name\": \"Test Developer\",\n  \"email\": \"developer@taskflow.dev\",\n  \"password\": \"123456\"\n}"
 				},
 				"url": {
 					"raw": "http://localhost:5000/api/v1/auth/signup",
